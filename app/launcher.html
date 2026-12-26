@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Осколки орбиты</title>
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(#245a68,#0d202c);color:#eef6f2;font:16px system-ui,sans-serif}h1{font-size:48px;margin:0}button{width:260px;padding:12px;font:inherit;color:inherit;background:#1d4355;border:2px solid #4fb8a8;border-radius:6px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.m{background:#e8833a;border-color:#ffc27a;color:#1b1208}#st{min-height:22px;opacity:.85}#n{max-width:520px;line-height:1.5;background:#0006;border-radius:8px;padding:10px 14px 10px 30px}small{opacity:.6}</style></head><body>
+<h1>Осколки орбиты</h1><small id="v"></small>
+<button class="m" id="play" onclick="location.href='game.html'">Играть</button>
+<button onclick="document.getElementById('n').hidden^=1">Что нового</button>
+<button onclick="window.close()">Выход</button>
+<div id="st"></div><ul id="n" hidden></ul>
+<p><small>F11: во весь экран</small></p>
+<script>
+const s=new URLSearchParams(location.search).get('s'),T={checking:'Проверяю обновления…',updated:'✅ Игра обновлена до новой версии',latest:'У вас последняя версия',offline:'Нет связи с сервером обновлений, играем в текущую версию',error:'Не удалось скачать обновление, играем в текущую версию',full:'Вышла версия, которую нужно скачать заново целиком: спросите новый архив',off:''};
+document.getElementById('st').textContent=T[s]??'';
+if(s=='checking'){const b=document.getElementById('play');b.disabled=true;b.textContent='Подождите…'}
+fetch('version.json').then(r=>r.json()).then(v=>{document.getElementById('v').textContent='Версия '+v.version;document.getElementById('n').innerHTML=(v.notes||[]).map(x=>'<li>'+x.replace(/</g,'&lt;')+'</li>').join('')}).catch(()=>{});
+</script></body></html>
