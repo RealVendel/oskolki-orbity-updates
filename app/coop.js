@@ -18,7 +18,7 @@ function host(){const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23
  peer.on('connection',c=>{if(conn){c.close();return}link(c);c.on('open',()=>note(`<h2>Друг подключился</h2><p>Выберите сложность</p><div class="g">${DN.map((n,i)=>btn('d'+(i+1),'Сложность '+(i+1),0,'m')).join('')}</div>`))})}
 function join(code){if(code.length!=6)return lobby('Код состоит из 6 символов.');NET.role='guest';note('<p>Подключаюсь…</p>'+btn('leave','Отмена'));
  peer=new Peer();peer.on('error',fail);peer.on('open',()=>{const c=peer.connect('oskolki-'+code,{reliable:true});link(c);c.on('open',()=>note('<p>Подключено. Хост выбирает сложность…</p>'+btn('leave','Выйти')))})}
-const pickWeapon=()=>note(`<h2>Стартовое оружие</h2><div class="g">${['f','p','s'].map(k=>btn('k'+k,IC[k]+' '+WP[k][0],0,'m')).join('')}</div>`);
+const pickWeapon=()=>note(`<h2>Стартовое оружие</h2><div class="g">${['f','p','s','q'].map(k=>btn('k'+k,IC[k]+' '+WP[k][0],0,'m')).join('')}</div>`);
 
 function tryStart(){if(NET.role!='host'||!ready.me||!ready.him)return;ready={me:false,him:false};if(first){reset();first=false}NET.loc=null;wave();tx({t:'wave',loc,dif})}
 function iAmReady(){ready.me=true;note('<p>Ждём друга…</p>'+btn('leave','Выйти из игры'));tx({t:'ready'});tryStart()}
@@ -85,7 +85,7 @@ function tick(t){requestAnimationFrame(tick);if(!NET.role||!conn)return;
  if(NET.role=='host'&&prev=='play'&&['level','shop','win'].includes(state))tx({t:'end'});
  prev=state;
  if(P.dead){hero.visible=false;P.hp=0;for(const w of P.w)w.c=1;if(state=='play'&&friend&&friend.dead)end('Оба десантника пали')}
- if(friend){if(!fm){fm=hero.clone();fm.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.color.multiplyScalar(.6);o.material.color.g+=.35}});scene.add(fm);fm.position.set(friend.x,friend.y,friend.z)}
+ if(friend){if(!fm){fm=T.SkeletonUtils?T.SkeletonUtils.clone(hero):hero.clone();fm.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.color.multiplyScalar(.6);o.material.color.g+=.35}});scene.add(fm);fm.position.set(friend.x,friend.y,friend.z)}
   fm.visible=!friend.dead;const p=fm.position;p.x+=(friend.x-p.x)*.3;p.y+=(friend.y-p.y)*.3;p.z+=(friend.z-p.z)*.3;fm.rotation.y=friend.r}
  if(NET.role=='guest'&&state=='play')for(const e of en){e.stun=1e12;const p=e.m.position;p.x+=(e.nx-p.x)*.3;p.y+=(e.ny-p.y)*.3;p.z+=(e.nz-p.z)*.3;e.m.rotation.y=e.nr;e.pop=Math.max(0,e.pop-.016);e.m.scale.setScalar((e.type==8?1.9:1)+e.pop*2)}
  if(t-sentAt<66)return;sentAt=t;
