@@ -133,12 +133,12 @@ const IT=[[0,'🍞','Паёк',{hp:6},15,'a'],[0,'👢','Ботинки',{as:6},
 [1,'🌵','Колючая броня',{th:6,hp:4},30,'c'],[1,'⚡','Разрядный пояс',{dc:25,as:6},30,'a'],
 [2,'🩸','Жажда крови',{kh:15,dmg:8},50,'b'],[2,'🌀','Ускоритель рывка',{dc:40,rng:3},46,'f'],
 [3,'🦔','Панцирь ежа',{th:30,hp:15},78,'s'],[3,'🔥','Пламенное сердце',{dmg:22,as:12,hp:-8},85,'o'],[3,'🧛','Клыки вампира',{kh:25,reg:2},80,'h'],
-[0,'📐','Чертёж',{rob:2},15,'a'],[0,'🔧','Гаечный ключ',{rob:1,dmg:2},16,'a'],
+[0,'📐','Чертёж',{rob:2},15,'a'],[0,'🗼','Турель',{tur:1},24,'b'],
 [1,'🔩','Набор деталей',{rob:3,hp:3},28,'b'],[1,'📘','Справочник инженера',{rob:4,as:-3},26,'h'],
 [2,'⚙️','Сервоприводы',{rob:6,as:6},46,'s'],[2,'🛰️','Схема дрона',{rob:7,rng:2},48,'b'],
 [3,'🤖','Ядро ИИ',{rob:12,dmg:8},80,'o'],[3,'🏭','Мини-фабрика',{rob:14,hp:6},82,'c']];
-const XS=['kh','dc','th','rob'];Object.assign(NM,{kh:'% шанс лечения при убийстве',dc:'% быстрее рывок',th:'шипы (урон атакующим)'});
-IT.forEach(q=>{for(const k in q[3])if(q[3][k]>0&&k!='rob')q[3][k]=Math.round(q[3][k]*[1,1.35,1.9,2.6][q[0]])});
+const XS=['kh','dc','th','rob','tur'];Object.assign(NM,{kh:'% шанс лечения при убийстве',dc:'% быстрее рывок',th:'шипы (урон атакующим)'});
+IT.forEach(q=>{for(const k in q[3])if(q[3][k]>0&&k!='rob'&&k!='tur')q[3][k]=Math.round(q[3][k]*[1,1.35,1.9,2.6][q[0]])});
 const rar=()=>{const x=R()*10000/(100+S.luck*2),f=Math.min(1,.3+P.wave*.1);return x<f?3:x<6*f?2:x<24*f?1:0};
 function wear(x){P.inv.push(x.ic);P.gear.push(x);const o=worn[x.sl];if(o){if(o.r>x.r)return;o.m.forEach(m=>m.parent.remove(m))}
  const c=RC[x.r],e=x.r*.25,k=1+x.r*.15,add=(g,px,y,z,p=hero)=>mesh(g,c,px,y,z,p,e);let m;
@@ -154,12 +154,12 @@ const RN=['Обычный','Редкий','Эпический','Легендар
 Object.assign(IU,{rdm:'🏹',mel:'🪓',luck:'🍀',exp:'📘'});IC.m='🔨';
 Object.assign(WP,{a:['Арбалет',16,1.1,28,2,25,0x8a5a2b],u:['Пулемёт',2.6,.09,22,1,30,0x888899],n:['Снайперская винтовка',45,1.7,60,1,35,0x2f5f3f],bm:['Катана',16,.45,7,8,35,0xffffff]});Object.assign(IC,{a:'🏹',u:'🔫',n:'🎯',bm:'⚔️'});
 Object.assign(WP,{v:['Револьвер',15,1,26,1,24,0xc0c0c8],l:['Лазер',5,.3,28,1,28,0xff3355],j:['Огнемёт',3,.12,9,4,32,0xff7a00],x:['Топор',22,1.2,6,6,28,0xb04a3a],z:['Копьё',14,.7,9,3,24,0xd9c27a],q:['Кинжалы',6,.3,4.5,3,18,0x9affd0]});Object.assign(IC,{v:'🔫',l:'🔦',j:'🔥',x:'🪓',z:'🔱',q:'🔪'});
-const MEL=['b','m','bm','x','z','q'],FX={a:1,u:2,n:3,bm:3},ex=()=>Math.max(0,P.wave-20),DN=['Рывуны','Стрелки','Подрывники','Шаманы','Орки'],TEST=true;
+const MEL=['b','m','bm','x','z','q','an','wr'],FX={a:1,u:2,n:3,bm:3},ex=()=>Math.max(0,P.wave-20),DN=['Рывуны','Стрелки','Подрывники','Шаманы','Орки'],TEST=true;
 let startW='p',dif=1,live=false,chest=null,bul=[],hz=[],worn={},S,P,en=[],fx=[],state='menu',yaw=0,pitch=.35,keys={},joy={x:0,y:0},cur;
-function reset(){if(P)for(const w of P.w)kill(w.m);S={hp:25,reg:0,dmg:0,as:0,crit:0,rng:0,spd:0,arm:0,harv:0,rdm:0,mel:0,luck:0,exp:0,res:0,kh:0,dc:0,th:0,rob:0};P={hp:25,mat:0,xp:0,lv:1,up:0,wave:0,w:[],vy:0,dash:0,cd:0,dv:new T.Vector3()};hero.position.set(0,0,0);addW(startW,0);clear();for(const o of Object.values(worn))o.m.forEach(m=>m.parent.remove(m));worn={};P.inv=[];P.gear=[];P.shards=0}
+function reset(){if(P)for(const w of P.w)kill(w.m);S={hp:25,reg:0,dmg:0,as:0,crit:0,rng:0,spd:0,arm:0,harv:0,rdm:0,mel:0,luck:0,exp:0,res:0,kh:0,dc:0,th:0,rob:0,tur:0};P={hp:25,mat:0,xp:0,lv:1,up:0,wave:0,w:[],vy:0,dash:0,cd:0,dv:new T.Vector3()};hero.position.set(0,0,0);addW(startW,0);clear();for(const o of Object.values(worn))o.m.forEach(m=>m.parent.remove(m));worn={};P.inv=[];P.gear=[];P.shards=0}
 function kill(m){scene.remove(m);m.traverse(o=>{if(o.userData.sh)return;o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
 function clear(){WeaponCombat.clear();for(const q of pud)kill(q.m);pud=[];for(const b of bul)scene.remove(b.m);bul=[];if(chest)scene.remove(chest);chest=null;for(const z of hz)scene.remove(z.m,z.rock);hz=[];for(const e of en)kill(e.m);for(const f of fx)scene.remove(f.m);en=[];fx=[]}
-function addW(k,t,res=0){const same=P.w.find(w=>w.k==k&&w.t==t&&t<3&&!FX[k]);
+function addW(k,t,res=0){if(k=='tu')k='wr';const same=P.w.find(w=>w.k==k&&w.t==t&&t<3&&!FX[k]);
  if(P.w.length>=6){if(!same)return false;drop(same);return addW(k,t+1,(same.res+res)/2)}
  const m=weaponModel(k,t);P.w.push(WeaponProgression.make(k,t,m,res));return true}
 function drop(w){scene.remove(w.m);P.w.splice(P.w.indexOf(w),1)}
@@ -235,7 +235,7 @@ function step(dt){
   const range=d[3]+(MEL.includes(w.k)?S.rng*.3:S.rng)+(w.up.includes('far')?8:0);
   if(w.k=='f'&&w.evo!=null){if(w.c<=0)fists(w,h,f);return}
   if(w.k=='q'&&w.evo!=null){if(w.c<=0)daggers(w,h,f);return}
-  if(w.k=='tu'){w.c=1;return}
+  if(w.k=='an'&&w.evo==1){w.c=1;return}
   const ml=MEL.includes(w.k),cone=e=>{const x=e.m.position.x-h.x,z=e.m.position.z-h.z,l=Math.hypot(x,z);return l<e.r+.8||(x*f.x+z*f.z)/l>.57};
   const near=en.filter(e=>e.hp>0&&!e.hidden&&(!ml||cone(e))).map(e=>[e,e.m.position.distanceTo(h)-e.r]).filter(x=>x[1]<range).sort((a,b)=>a[1]-b[1]).slice(0,d[4]);
   if(near[0])w.m.lookAt(near[0][0].m.position);
@@ -259,7 +259,7 @@ function next(){keys={};joy={x:0,y:0};
  if(P.up){state='level';P.ch=[...UP].sort(()=>R()-.5).slice(0,4).map(([k,v])=>{const r=rar();return[k,Math.round(v*[1,2.5,4.5,8][r]),r]});return show(`<h2>Новый уровень</h2><p>Выберите улучшение (осталось: ${P.up})</p><div class="g">${P.ch.map(([k,v,r],i)=>'<div style="border-top:6px solid '+RC[r]+'">'+btn('u'+i,RN[r]+'\n'+IU[k]+' '+fmt({[k]:v}))+'</div>').join('')}</div>${btn('lr','Перебросить за '+P.lrr+' (есть '+P.mat+')',P.mat<P.lrr)}`)}
  state='shop';if(P.fresh){P.items=roll();P.fresh=0}shop()}
 function roll(){const m=(.7+(P.wave-1)*.15)*1.1**ex();return[0,1,2,3].map(i=>{const o=P.items&&P.items[i];if(o&&o.lock)return o;if(R()<.45){const t=rar(),k=wpick(t);return{k,t,c:Math.round(WP[k][5]*TM[t]*m)}}const r=rar(),[,ic,n,s,c,sl]=pick(IT.filter(q=>q[0]==r));return{r,ic,n,s,sl,c:Math.round(c*m)}})}
-function shop(){if(!P.items.some(x=>x&&x.k)){const i=P.items.findIndex(x=>!x||!x.lock);if(i>=0){const t=rar(),k=wpick(t);P.items[i]={k,t,c:Math.round(WP[k][5]*TM[t]*(.7+(P.wave-1)*.15)*1.1**ex())}}}show(`${btn('S','Магазин',0,'m')} ${btn('A','Арсенал')}<h2>Магазин после волны ${P.wave}</h2><p>Гривны: ${P.mat}</p><div class="g">${P.items.map((x,i)=>x?'<div style="border-top:6px solid '+RC[x.k?x.t:x.r]+'">'+btn('b'+i,(x.k?`${IC[x.k]} ${WP[x.k][0]}\nурон ${dtext({k:x.k,t:x.t,up:[]})}`:`${x.ic} ${x.n}\n${fmt(x.s)}`)+`\n${x.c} ₴`,P.mat<x.c||(x.k&&P.w.length>=6&&!P.w.some(w=>w.k==x.k&&w.t==x.t&&x.t<3)))+'<br>'+btn('l'+i,x.lock?'Закреплено':'Закрепить',0,x.lock?'m':'')+'</div>':'').join('')}</div>
+function shop(){if(!P.items.some(x=>x&&x.k)){const i=P.items.findIndex(x=>!x||!x.lock);if(i>=0){const t=rar(),k=wpick(t);P.items[i]={k,t,c:Math.round(WP[k][5]*TM[t]*(.7+(P.wave-1)*.15)*1.1**ex())}}}show(`${btn('S','Магазин',0,'m')} ${btn('A','Арсенал')}<h2>Магазин после волны ${P.wave}</h2><p>Гривны: ${P.mat}</p><div class="g">${P.items.map((x,i)=>x?'<div style="border-top:6px solid '+RC[x.k?x.t:x.r]+'">'+btn('b'+i,(x.k?`${IC[x.k]} ${WP[x.k][0]}\nурон ${dtext({k:x.k,t:x.t,up:[]})}${x.k=='wr'?'\n🗼 турель: '+TN[x.t]:''}`:`${x.ic} ${x.n}\n${fmt(x.s)}`)+`\n${x.c} ₴`,P.mat<x.c||(x.k&&P.w.length>=6&&!P.w.some(w=>w.k==x.k&&w.t==x.t&&x.t<3)))+'<br>'+btn('l'+i,x.lock?'Закреплено':'Закрепить',0,x.lock?'m':'')+'</div>':'').join('')}</div>
  ${btn('rr','Обновить за '+P.rr,P.mat<P.rr)}<h3>Оружие ${P.w.length}/6</h3><p>Нажмите на оружие, чтобы открыть действия</p><div class="g">${P.w.map((w,i)=>'<div style="border-top:6px solid '+RC[w.t]+'">'+btn('w'+i,`${IC[w.k]} ${WeaponDefinitions.name(w)} ${Math.floor(w.res)}%\nурон ${dtext(w)}\n${WeaponEvolution.ready(w)?'✨ готово к эволюции':twin(w)?'можно объединить':''}`)+'</div>').join('')}</div><div class="ig">${P.gear.map(itile).join('')}</div>${statsHTML(1)}${btn('go','Начать волну '+(P.wave+1),0,'m')}`)}
 const twin=w=>w.t<3&&!FX[w.k]&&P.w.find(o=>o!=w&&o.k==w.k&&o.t==w.t),price=w=>Math.round(WP[w.k][5]*TM[w.t]/2);
 $('ov').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,i=+a.slice(1);b.blur();music();if(WeaponEvolution.nav(a)||nav(a))return;
@@ -346,7 +346,7 @@ const WeaponDefinitions={evo:{p:[
  {n:'Разрядник',d:'Молния перескакивает между врагами.',c:0x55ddff,tree:[[['more','+2 цели молнии'],['far','+8 дальности']],[['stun','Оглушение'],['power','+25% урона']],[['fork','Вторая цепь'],['boom','Взрыв при убийстве']]]},
  {n:'Сингулярность',d:'Гравитационная сфера стягивает врагов и взрывается.',c:0xaa55ff,tree:[[['big','Радиус +50%'],['fast','Перезарядка -25%']],[['tick','Урон во время притяжения'],['power','Взрыв +25%']],[['twin','Повторный взрыв'],['stun','Оглушение после взрыва']]]}]},
  name:w=>w.evo==null?WP[w.k][0]:WeaponDefinitions.evo[w.k][w.evo].n,
- dmg:w=>(w.k=='tu'?WP.tu[1]*TM[w.t]+S.rob*2:WP[w.k][1]*TM[w.t])*Math.max(.1,1+(S.dmg+(MEL.includes(w.k)?S.mel:S.rdm))/100)*(w.up.includes('power')?1.25:1)};
+ dmg:w=>(WP[w.k][1]*TM[w.t])*Math.max(.1,1+(S.dmg+(MEL.includes(w.k)?S.mel:S.rdm))/100)*(w.up.includes('power')?1.25:1)};
 const WeaponProgression={uid:()=>Date.now().toString(36)+R().toString(36).slice(2,6),
  make:(k,t,m,res)=>({id:WeaponProgression.uid(),k,t,m,c:R(),res,evo:null,ml:0,up:[],mx:0}),
  gain(w,e,d,kill){const boss=e.type==3,g=(d*(boss?.05:.03)+(kill?(boss?10:.4):0));if(w.evo!=null)w.mx+=g;else w.res=Math.min(100,w.res+g)},
@@ -510,7 +510,7 @@ function swarm(dt){const h=hero.position,own=P.w.filter(w=>w.k=='s'&&w.evo==1),w
  WeaponCombat.clear=function(){C.call(this);while(SW.drones.length)kill(SW.drones.pop().m)}}
 
 // ---------- pause menu pieces ----------
-const SL={rob:['🤖','Роботизация',''],hp:['❤️','Здоровье',''],reg:['💚','Регенерация',''],dmg:['⚔️','Урон','%'],as:['⏩','Скорость атаки','%'],rng:['🔭','Дальность',''],kh:['🩸','Лечение при убийстве','%'],dc:['🌀','Скорость рывка','%'],th:['🌵','Шипы','']};
+const SL={rob:['🤖','Роботизация',''],tur:['🗼','Турели от предметов',''],hp:['❤️','Здоровье',''],reg:['💚','Регенерация',''],dmg:['⚔️','Урон','%'],as:['⏩','Скорость атаки','%'],rng:['🔭','Дальность',''],kh:['🩸','Лечение при убийстве','%'],dc:['🌀','Скорость рывка','%'],th:['🌵','Шипы','']};
 function statsHTML(compact){const tile=(i,l,v,cls='')=>`<div class="st"><i>${i}</i><div><small>${l}</small><b class="${cls}">${v}</b></div></div>`;
  const list=Object.keys(SL).filter(k=>k=='hp'||S[k]).map(k=>{const v=S[k],[i,l,u]=SL[k];return tile(i,l,(k=='hp'?v:(v>0?'+':'')+v)+u,k=='hp'?'':v>0?'up':'dn')});
  if(!compact)list.unshift(tile('🌊','Волна',P.wave),tile('⭐','Уровень',P.lv),tile('₴','Гривны',P.mat),tile('💎','Осколки',P.shards||0));
@@ -518,7 +518,7 @@ function statsHTML(compact){const tile=(i,l,v,cls='')=>`<div class="st"><i>${i}<
 function itile(g){const q=IT.find(q=>q[2]==g.n),s=g.s||(q&&q[3])||{};return `<div class="it" tabindex="0" style="--rc:${RC[g.r]}">${g.ic}<div class="tip"><b>${g.n}</b><small>${RN[g.r]}</small><br>${fmt(s).replace(/\n/g,'<br>')}</div></div>`}
 function wcard(w){const d=WP[w.k],ml=MEL.includes(w.k),range=Math.round(d[3]+(ml?S.rng*.3:S.rng)+(w.up.includes('far')?8:0)),evo=w.evo!=null&&WeaponDefinitions.evo[w.k],tree=evo&&evo[w.evo].tree;
  return `<div class="wc" style="--rc:${RC[w.t]}"><div class="wh"><span class="wic">${IC[w.k]}</span><div><b>${WeaponDefinitions.name(w)}</b><small>${RN[w.t]}${evo?' · эволюция':''}${ml?' · ближний бой':''}</small></div></div>
- <div class="wr"><span>⚔️ Урон</span><b>${dtext(w)}</b></div><div class="wr"><span>⏱ Атака раз в</span><b>${(d[2]/Math.max(.3,1+S.as/100)).toFixed(2)} с</b></div><div class="wr"><span>🔭 Дальность</span><b>${range}</b></div><div class="wr"><span>🎯 Целей</span><b>${d[4]}</b></div>
+ <div class="wr"><span>⚔️ Урон</span><b>${dtext(w)}</b></div><div class="wr"><span>⏱ Атака раз в</span><b>${(d[2]/Math.max(.3,1+S.as/100)).toFixed(2)} с</b></div><div class="wr"><span>🔭 Дальность</span><b>${range}</b></div><div class="wr"><span>🎯 Целей</span><b>${d[4]}</b></div>${w.k=='wr'?`<div class="wr"><span>🗼 Турель</span><b>${Math.round(turretDmg(w.t))} урона</b></div><div class="wr"><span>✨ Особенность</span><b>${TN.slice(0,w.t+1).join(', ')}</b></div>`:''}
  ${evo?`<div class="wr"><span>✨ Мастерство</span><b>${w.ml}/3</b></div><div class="chips">${w.up.map((u,l)=>'<span class="chip">'+tree[l].find(o=>o[0]==u)[1]+'</span>').join('')}</div>`:`<div class="rb"><i style="width:${w.res}%"></i><span>Резонанс ${Math.floor(w.res)}%</span></div>`}</div>`}
 
 // ---------- Кинжалы: эволюции ----------
@@ -553,27 +553,81 @@ function qUpdate(dt){const h=hero.position,now=performance.now(),own=P.w.filter(
  WeaponCombat.clear=function(){C.call(this);for(const b of QS.blades)kill(b.m);for(const k of QS.knives)kill(k.m);QS.blades=[];QS.knives=[];QS.bleeds=[]}}
 {const H0=hit;hit=function(e,d,w){if(e&&e.mk>performance.now())d*=1.3;return H0(e,d,w)}}
 
-// ---------- Роботизация и турели ----------
-Object.assign(NM,{rob:'роботизация (урон турелей)'});IU.rob='🤖';
-WP.tu=['Турель',5,.8,14,1,26,0xffb02e];IC.tu='🗼';
-const TS={list:[]};
+// ---------- Роботизация, турели, гаечный ключ ----------
+Object.assign(NM,{rob:'роботизация (урон турелей)',tur:'турель (обычная)'});IU.rob='🤖';IU.tur='🗼';
+WP.wr=['Гаечный ключ',6,.9,5,2,24,0xc0c6cc];IC.wr='🔧';
+WP.an=['Якорь «Ярик»',22,1.3,6,8,30,0x5a6068];IC.an='⚓';
+const TN=['обычная','пробивает цель','бьёт вокруг себя','взрыв при попадании'];
+const TS={list:[],extra:[],n:0};
+const turretDmg=t=>(5*TM[t]+S.rob*2)*Math.max(.1,1+S.dmg/100);
 function turretMesh(t){const g=new T.Group(),c=new T.Color(RC[t]).getHex();
  mesh(new T.CylinderGeometry(.45,.6,.3,16),0x3a3f47,0,.15,0,g);for(let i=0;i<3;i++){const l=mesh(new T.BoxGeometry(.1,.5,.1),0x2b3138,Math.cos(i*2.09)*.45,.12,Math.sin(i*2.09)*.45,g);l.rotation.set(Math.sin(i*2.09)*.5,0,-Math.cos(i*2.09)*.5)}
  mesh(new T.CylinderGeometry(.14,.18,.5,12),0x9aa0a8,0,.55,0,g);const head=new T.Group();head.position.y=.9;g.add(head);
- mesh(new T.SphereGeometry(.3,18,12),0xffb02e,0,0,0,head).scale.set(1,.8,1.1);mesh(new T.CylinderGeometry(.06,.06,.6,12),0x2b3138,0,.02,.4,head).rotation.x=Math.PI/2;
+ mesh(new T.SphereGeometry(.3,18,12),0xffb02e,0,0,0,head).scale.set(1,.8,1.1);mesh(new T.CylinderGeometry(.06,.06,.6+t*.12,12),0x2b3138,0,.02,.4+t*.06,head).rotation.x=Math.PI/2;
+ if(t>=1)mesh(new T.CylinderGeometry(.09,.09,.12,12),c,0,.02,.62+t*.12,head,.8).rotation.x=Math.PI/2;
  mesh(new T.SphereGeometry(.07,10,8),c,0,.12,.27,head,1.4);mesh(new T.TorusGeometry(.32,.03,8,24),c,0,-.05,0,head,.9).rotation.x=Math.PI/2;
+ if(t>=2)mesh(new T.TorusGeometry(.62,.035,8,32),c,0,.32,0,g,1).rotation.x=Math.PI/2;
+ if(t>=3)mesh(new T.OctahedronGeometry(.16),c,0,.42,-.05,head,1.6);
  g.userData.head=head;scene.add(g);return g}
 const turretMesh2=smooth(turretMesh);
-function turrets(dt){const h=hero.position,own=P.w.filter(w=>w.k=='tu');
- TS.list=TS.list.filter(q=>{if(own.includes(q.w)&&q.t==q.w.t)return true;kill(q.m);return false});
- for(const w of own)if(!TS.list.some(q=>q.w===w)){const a=R()*6.283,d=2.5+R()*3,m=turretMesh2(w.t);m.position.set(h.x+Math.cos(a)*d,0,h.z+Math.sin(a)*d);m.scale.setScalar(.01);TS.list.push({w,m,t:w.t,c:.6,g:0})}
- for(const q of TS.list){q.g=Math.min(1,q.g+dt*3);q.m.scale.setScalar(q.g);q.c-=dt;const p=q.m.position,range=WP.tu[3]+S.rng;let best=null,bd=range;
+function turrets(dt){const h=hero.position,want=[];
+ for(const w of P.w)if(w.k=='wr')want.push({key:'w'+w.id,t:w.t,w});
+ for(let i=0;i<(S.tur||0);i++)want.push({key:'i'+i,t:0});
+ for(const a of TS.extra)want.push(a);
+ TS.list=TS.list.filter(q=>{if(want.some(x=>x.key==q.key&&x.t==q.t))return true;kill(q.m);return false});
+ for(const x of want)if(!TS.list.some(q=>q.key==x.key)){const a=R()*6.283,d=2.5+R()*3,m=turretMesh2(x.t);if(x.pos)m.position.copy(x.pos);else m.position.set(h.x+Math.cos(a)*d,0,h.z+Math.sin(a)*d);m.scale.setScalar(.01);TS.list.push({key:x.key,w:x.w,m,t:x.t,c:.6,g:0})}
+ for(const q of TS.list){q.g=Math.min(1,q.g+dt*3);q.m.scale.setScalar(q.g);q.c-=dt;const p=q.m.position,range=14+S.rng;let best=null,bd=range;
   for(const e of en){if(e.hp<=0||e.hidden)continue;const d=Math.hypot(e.m.position.x-p.x,e.m.position.z-p.z);if(d<bd){bd=d;best=e}}
-  if(!best)continue;const hd=q.m.userData.head;hd.rotation.y=Math.atan2(best.m.position.x-p.x,best.m.position.z-p.z);
-  if(q.c<=0){q.c=[.8,.7,.6,.5][q.t];const from=new T.Vector3(p.x+Math.sin(hd.rotation.y)*.6,p.y+.92,p.z+Math.cos(hd.rotation.y)*.6);beam(from,best.m.position,0xffb02e);hit(best,WeaponDefinitions.dmg(q.w),q.w)}}}
-{const U=WeaponCombat.update,C=WeaponCombat.clear;WeaponCombat.update=function(dt){U.call(this,dt);turrets(dt)};WeaponCombat.clear=function(){C.call(this);for(const q of TS.list)kill(q.m);TS.list=[]}}
-function weaponModelTU(t){const g=new T.Group();mesh(new T.BoxGeometry(.34,.22,.26),0x3a3f47,0,0,0,g);mesh(new T.BoxGeometry(.36,.05,.28),0xffb02e,0,.13,0,g,.3);mesh(new T.CylinderGeometry(.03,.03,.3,10),0x2b3138,0,.06,.2,g).rotation.x=Math.PI/2;mesh(new T.SphereGeometry(.04,8,6),new T.Color(RC[t]).getHex(),.12,.06,.14,g,1.3);g.scale.setScalar(1.15+t*.12);g.traverse(o=>o.castShadow=false);scene.add(g);return g}
-{const W0=weaponModel;weaponModel=function(k,t){return k=='tu'?smooth(weaponModelTU)(t):W0(k,t)}}
+  if(!best)continue;const hd=q.m.userData.head,ang=Math.atan2(best.m.position.x-p.x,best.m.position.z-p.z);hd.rotation.y=ang;
+  if(q.c>0)continue;q.c=[.8,.7,.6,.5][q.t];const D=turretDmg(q.t),from=new T.Vector3(p.x+Math.sin(ang)*.6,p.y+.92,p.z+Math.cos(ang)*.6),tp=best.m.position.clone();
+  beam(from,tp,RC_HEX[q.t]);hit(best,D,q.w);
+  if(q.t>=1){const ux=Math.sin(ang),uz=Math.cos(ang);let nb=null,nd=range+4;for(const e of en){if(e===best||e.hp<=0||e.hidden)continue;const x=e.m.position.x-p.x,z=e.m.position.z-p.z,along=x*ux+z*uz,side=Math.abs(x*uz-z*ux);if(along>bd&&along<nd&&side<1.3){nd=along;nb=e}}
+   if(nb){beam(tp,nb.m.position,RC_HEX[q.t]);hit(nb,D*.75,q.w)}}
+  if(q.t>=2){WeaponCombat.ring(p,4,RC_HEX[q.t],.15);for(const e of WeaponCombat.around(p,4))if(e!==best)hit(e,D*.5,q.w)}
+  if(q.t>=3){WeaponCombat.ring(tp,2.6,0xff8a2a,.2);for(const e of WeaponCombat.around(tp,2.6))if(e!==best)hit(e,D*.6,q.w)}}}
+const RC_HEX=RC.map(c=>new T.Color(c).getHex());
+{const U=WeaponCombat.update,C=WeaponCombat.clear;WeaponCombat.update=function(dt){U.call(this,dt);turrets(dt);anchorSpin(dt)};WeaponCombat.clear=function(){C.call(this);for(const q of TS.list)kill(q.m);TS.list=[];TS.extra=[];for(const a of AS.list)kill(a.m);AS.list=[]}}
+
+// ---------- модели ключа и якоря ----------
+function wrenchModel(t){const g=new T.Group(),c=new T.Color(RC[t]).getHex();mesh(new T.BoxGeometry(.07,.04,.62),0xc0c6cc,0,0,0,g,.1);
+ const j=mesh(new T.TorusGeometry(.1,.035,8,20,Math.PI*1.4),0xc0c6cc,0,0,.36,g,.1);j.rotation.set(Math.PI/2,0,Math.PI*.3);mesh(new T.TorusGeometry(.07,.03,8,18),0xc0c6cc,0,0,-.34,g,.1).rotation.x=Math.PI/2;
+ mesh(new T.BoxGeometry(.08,.05,.2),c,0,0,-.08,g,.6);g.scale.setScalar(1.15+t*.12);g.traverse(o=>o.castShadow=false);scene.add(g);return g}
+function anchorParts(g,k=1){const ir=0x5a6068,rs=0x8a5a3a;
+ mesh(new T.CylinderGeometry(.045*k,.05*k,.9*k,14),ir,0,0,0,g).rotation.x=Math.PI/2;
+ mesh(new T.TorusGeometry(.1*k,.03*k,10,22),ir,0,0,-.5*k,g).rotation.y=Math.PI/2;
+ mesh(new T.BoxGeometry(.42*k,.06*k,.06*k),rs,0,0,-.32*k,g);
+ const arm=mesh(new T.TorusGeometry(.32*k,.045*k,10,26,Math.PI),ir,0,0,.12*k,g);arm.rotation.set(-Math.PI/2,0,Math.PI);
+ for(const s of[-1,1]){const f=mesh(new T.ConeGeometry(.08*k,.2*k,4),ir,s*.32*k,0,.06*k,g);f.rotation.set(-Math.PI/2,0,s*.6)}
+ mesh(new T.ConeGeometry(.06*k,.16*k,8),ir,0,0,.5*k,g).rotation.x=Math.PI/2;
+ const tag=mesh(new T.BoxGeometry(.14*k,.09*k,.02*k),0xffc27a,0,.06*k,-.12*k,g,.4);tag.rotation.x=-.2}
+function anchorModel(t){const g=new T.Group();anchorParts(g);mesh(new T.TorusGeometry(.12,.02,8,20),new T.Color(RC[t]).getHex(),0,0,-.2,g,.7).rotation.x=Math.PI/2;g.scale.setScalar(1.25+t*.12);g.traverse(o=>o.castShadow=false);scene.add(g);return g}
+{const W0=weaponModel;weaponModel=function(k,t){return k=='wr'?smooth(wrenchModel)(t):k=='an'?smooth(anchorModel)(t):W0(k,t)}}
+
+// ---------- Якорь «Ярик»: эволюции ----------
+WeaponDefinitions.evo.an=[
+ {n:'Якорь-кузница',d:'Если один удар убивает 5 врагов или больше, рядом появляется турель. Чем выше мастерство, тем лучше турели.',c:0xffb02e,tree:[[['th4','Хватит 4 убийств'],['max','До 5 турелей сразу']],[['tr','Турели на 1 редкость выше'],['power','+25% урона']],[['tr2','Ещё +1 редкость турелям'],['wide','Удар шире']]]},
+ {n:'Карусель',d:'Ярик на цепи постоянно крутится вокруг героя и бьёт всех, кого задевает. Скорость вращения растёт со скоростью атаки.',c:0x9aa0a8,tree:[[['long','Цепь длиннее'],['two','Второй якорь']],[['power','+25% урона'],['push','Отбрасывание']],[['stun','Оглушение'],['quake','Каждые 3 с удар по земле']]]}];
+function fireAnchor(w,near){const u=x=>w.up.includes(x),D=WeaponDefinitions.dmg(w);let kills=0;
+ const list=near.slice();if(u('wide')){const h=hero.position;for(const e of en)if(e.hp>0&&!e.hidden&&!list.some(x=>x[0]===e)&&e.m.position.distanceTo(h)<WP.an[3]+S.rng*.3+1.5)list.push([e,0])}
+ for(const[e]of list){const alive=e.hp>0;hit(e,D,w);if(alive&&e.hp<=0)kills++}
+ if(kills>=(u('th4')?4:5)){const max=u('max')?5:3,t=Math.min(3,(u('tr')?1:0)+(u('tr2')?1:0)),h=hero.position,a=R()*6.283;
+  TS.extra.push({key:'a'+(TS.n++),t,w,pos:new T.Vector3(h.x+Math.cos(a)*2.5,0,h.z+Math.sin(a)*2.5)});while(TS.extra.length>max)TS.extra.shift();P.msg='⚓ Ярик построил турель!';P.mt=2}
+ return true}
+const AS={list:[]};
+function anchorSpin(dt){const h=hero.position,now=performance.now(),own=P.w.filter(w=>w.k=='an'&&w.evo==1),want=[];
+ for(const w of own){const u=x=>w.up.includes(x),n=u('two')?2:1;w.m.visible=false;w.spin=(w.spin||0)+dt*2.6*Math.max(.3,1+S.as/100);w.qk=(w.qk||0)-dt;
+  if(u('quake')&&w.qk<=0){w.qk=3;WeaponCombat.ring(h,4.5,0xc0a070,.25);shake=Math.max(shake,.2);for(const e of WeaponCombat.around(h,4.5))hit(e,WeaponDefinitions.dmg(w)*1.5,w)}
+  for(let i=0;i<n;i++)want.push([w,i,n])}
+ while(AS.list.length>want.length)kill(AS.list.pop().m);
+ while(AS.list.length<want.length){const g=new T.Group();smooth(()=>anchorParts(g,1.9))();const ch=mesh(new T.CylinderGeometry(.03,.03,1,6),0x7a8088,0,0,0,scene);g.traverse(o=>o.castShadow=false);scene.add(g);AS.list.push({m:g,ch})}
+ AS.list.forEach((a,i)=>{const[w,k,n]=want[i],u=x=>w.up.includes(x),r=(u('long')?4.2:3)+S.rng*.15,ang=w.spin+k/n*6.283,p=a.m.position;
+  p.set(h.x+Math.cos(ang)*r,h.y+1.1,h.z+Math.sin(ang)*r);a.m.rotation.set(0,-ang,0);a.m.rotateY(Math.PI);
+  const mx=(h.x+p.x)/2,mz=(h.z+p.z)/2;a.ch.position.set(mx,h.y+1.2,mz);a.ch.scale.set(1,r,1);a.ch.rotation.set(Math.PI/2,0,0);a.ch.rotation.y=0;a.ch.lookAt(p.x,h.y+1.2,p.z);a.ch.rotateX(Math.PI/2);
+  for(const e of en){if(e.hp<=0||e.hidden||e.ah>now)continue;const q=e.m.position;if(Math.hypot(q.x-p.x,q.z-p.z)<1.1+e.r&&Math.abs(q.y-p.y)<2.8){e.ah=now+400;hit(e,WeaponDefinitions.dmg(w)*.8,w);
+   if(u('stun'))e.stun=e.type==3?.1:.6;if(u('push')&&e.type!=3){const dx=q.x-h.x,dz=q.z-h.z,l=Math.hypot(dx,dz)||1;q.x+=dx/l*1.5;q.z+=dz/l*1.5}}}});
+ for(const a of AS.list)if(!a.ch.parent)scene.add(a.ch)}
+{const C=WeaponCombat.clear;WeaponCombat.clear=function(){for(const a of AS.list){kill(a.ch)}C.call(this)}}
+{const F=WeaponCombat.fire;WeaponCombat.fire=function(w,near){if(w.k=='an'&&w.evo==0)return fireAnchor(w,near);return F.call(this,w,near)}}
 
 // ---------- 3D-модели героя и гоблинов (Quaternius, CC0) ----------
 let HM=null,GT=null,GOBS=[];
@@ -636,9 +690,9 @@ function options(){show(`<h2>Настройки</h2><p>Громкость <input
 function win(){state='win';store('open',Math.max(store('open')||1,Math.min(5,dif+1)));show(`<h1>Победа!</h1><p>20 волн пройдено.</p>${btn('endless','Бесконечные волны',0,'m')} ${btn('main','Главное меню')}`)}
 function nav(a){if(a=='main'){if(state=='win'){live=false;store('save',null)}main()}else if(a=='opt')options();
  else if(a=='play'){const o=TEST?5:store('open')||1;show(`<h2>Сложность</h2><div class="g">${DN.map((n,i)=>btn('d'+(i+1),`Сложность ${i+1}, ${['легко','нормально','сложно','очень сложно','кошмар'][i]}\nновый враг: ${n}`,i>=o)).join('')}</div>${btn('main','Назад')}`)}
- else if(a[0]=='d'){dif=+a[1];show(`<h2>Стартовое оружие</h2><div class="g">${['f','p','s','q'].map(k=>btn('k'+k,IC[k]+' '+WP[k][0],0,'m')).join('')}</div>${btn('play','Назад')}`)}
- else if(a[0]=='k'){startW=a[1];reset();wave()}
- else if(a=='cont'){if(live){state='pause';menu()}else{const d=store('save');dif=d.dif;reset();Object.assign(S,d.S);S.crit=S.luck=S.spd=S.arm=S.harv=S.rdm=S.mel=S.exp=S.res=0;Object.assign(P,d.p);[...P.w].forEach(drop);d.w.forEach(WeaponProgression.unpack);d.g.forEach(wear);wave()}}
+ else if(a[0]=='d'){dif=+a[1];show(`<h2>Стартовое оружие</h2><div class="g">${['an','f','p','s','q'].map(k=>btn('k'+k,IC[k]+' '+WP[k][0],0,'m')).join('')}</div>${btn('play','Назад')}`)}
+ else if(a[0]=='k'){startW=a.slice(1);reset();wave()}
+ else if(a=='cont'){if(live){state='pause';menu()}else{const d=store('save');dif=d.dif;reset();Object.assign(S,d.S);S.crit=S.luck=S.spd=S.arm=S.harv=S.rdm=S.mel=S.exp=S.res=0;Object.assign(P,d.p);P.items=P.items&&P.items.map(x=>x&&x.k=='tu'?Object.assign(x,{k:'wr'}):x);[...P.w].forEach(drop);d.w.forEach(WeaponProgression.unpack);d.g.forEach(wear);wave()}}
  else if(a=='endless'){P.endless=1;next()}else return false;return true}
 main();
 </script>

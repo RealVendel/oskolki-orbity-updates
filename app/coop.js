@@ -18,7 +18,7 @@ function host(){const code=Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23
  peer.on('connection',c=>{if(conn){c.close();return}link(c);c.on('open',()=>note(`<h2>Друг подключился</h2><p>Выберите сложность</p><div class="g">${DN.map((n,i)=>btn('d'+(i+1),'Сложность '+(i+1),0,'m')).join('')}</div>`))})}
 function join(code){if(code.length!=6)return lobby('Код состоит из 6 символов.');NET.role='guest';note('<p>Подключаюсь…</p>'+btn('leave','Отмена'));
  peer=new Peer();peer.on('error',fail);peer.on('open',()=>{const c=peer.connect('oskolki-'+code,{reliable:true});link(c);c.on('open',()=>note('<p>Подключено. Хост выбирает сложность…</p>'+btn('leave','Выйти')))})}
-const pickWeapon=()=>note(`<h2>Стартовое оружие</h2><div class="g">${['f','p','s','q'].map(k=>btn('k'+k,IC[k]+' '+WP[k][0],0,'m')).join('')}</div>`);
+const pickWeapon=()=>note(`<h2>Стартовое оружие</h2><div class="g">${['an','f','p','s','q'].map(k=>btn('k'+k,IC[k]+' '+WP[k][0],0,'m')).join('')}</div>`);
 
 function tryStart(){if(NET.role!='host'||!ready.me||!ready.him)return;ready={me:false,him:false};if(first){reset();first=false}NET.loc=null;wave();tx({t:'wave',loc,dif})}
 function iAmReady(){ready.me=true;note('<p>Ждём друга…</p>'+btn('leave','Выйти из игры'));tx({t:'ready'});tryStart()}
@@ -34,7 +34,7 @@ nav=a=>{
  if(a=='res'){O.resume();tx({t:'resume'});return true}
  if(a=='go'){iAmReady();return true}
  if(a[0]=='d'){dif=+a[1];tx({t:'setup',dif});pickWeapon();return true}
- if(a[0]=='k'){startW=a[1];iAmReady();return true}
+ if(a[0]=='k'){startW=a.slice(1);iAmReady();return true}
  return O.nav(a)};
 
 pause=()=>{if(NET.role&&state!='play')return;O.pause();if(NET.role)tx({t:'pause'})};
