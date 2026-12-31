@@ -1,7 +1,7 @@
 // Кооператив на двоих. Хост считает врагов и волны, гость присылает своё положение, урон и эффекты.
 let conn=null,peer=null,friend=null,fm=null,fb=null,fw=[],fwSig='',ids=1,ready={me:false,him:false},first=true,sentAt=0,prev='menu',lastT=0;
 const tx=m=>{if(conn&&conn.open)conn.send(m)};
-const O={wave,spawn,boss,hit,nav,store,pause,resume,main,end,beam,swing};
+const O={wave,spawn,boss,hit,nav,store,pause,resume,main,end,beam,swing,win,healKill};let remHit=false;
 const note=h=>{state='wait';show(h)};
 const FXQ=[],FO={T:[],D:[],B:[],K:[],A:[]},FAKE={position:{y:0}};
 
@@ -35,7 +35,8 @@ nav=a=>{
  if(a=='new'||a=='cont')return true;
  if(a=='res'){O.resume();tx({t:'resume'});return true}
  if(a=='go'){iAmReady();return true}
- if(a[0]=='d'){dif=+a[1];tx({t:'setup',dif});pickWeapon();return true}
+ if(a=='endless'){tx({t:'endless'});return O.nav(a)}
+ if(/^d\d$/.test(a)){dif=+a[1];first=true;ready={me:false,him:false};tx({t:'setup',dif});pickWeapon();return true}
  if(a[0]=='k'){startW=a.slice(1);iAmReady();return true}
  return O.nav(a)};
 
@@ -48,14 +49,20 @@ boss=()=>{if(NET.role=='guest')return;O.boss()};
 hit=(e,d,w)=>{
  if(NET.role=='guest'&&e.net){if(e.hp<=0||e.hidden)return;if(w)WeaponProgression.gain(w,e,Math.min(d,e.hp),false);e.pop=.12;tx({t:'hit',id:e.id,d});return}
  const alive=e.hp>0,m0=P.mat;O.hit(e,d,w);
- if(NET.role=='host'&&alive&&e.hp<=0){const last=e.type==3&&!en.some(o=>o!=e&&o.type==3&&o.hp>0);tx({t:'kill',g:P.mat-m0,shard:last});
+ if(NET.role=='host'&&alive&&e.hp<=0){const last=e.type==3&&!en.some(o=>o!=e&&o.type==3&&o.hp>0);tx({t:'kill',g:P.mat-m0,shard:last,me:remHit});
   if(last&&chest&&R()<.5){scene.remove(chest);chest=null;tx({t:'chest'})}}};
 netev=(k,d)=>{if(NET.role=='host')tx({t:'ev',k,d})};
 tgtOf=p=>NET.role=='host'?NET.target(p,hero.position):hero.position;
 NET.target=(p,h)=>{if(NET.role!='host'||!friend||friend.dead)return h;if(P.dead)return friend;return Math.hypot(friend.x-p.x,friend.z-p.z)<Math.hypot(h.x-p.x,h.z-p.z)?friend:h};
 NET.hurt=d=>tx({t:'hurt',d});
-NET.down=()=>{if(!NET.role||!friend||friend.dead)return false;P.dead=true;P.hp=0;return true};
-end=t=>{if(NET.role){tx({t:'over',text:t});O.end(t)}else O.end(t)};
+NET.down=()=>{if(!NET.role||!friend||friend.dead)return false;if(!P.dead){P.dead=true;P.dash=0;WeaponCombat.clear();for(const w of P.w)w.m.visible=false;hero.visible=false}P.hp=0;return true};
+healKill=()=>{if(!remHit)O.healKill()};
+end=t=>{if(NET.role){t='Оба десантника пали';tx({t:'over',text:t});O.end(t);room(t)}else O.end(t)};
+win=()=>{O.win();if(NET.role)room('Победа! 20 волн пройдено',true)};
+function room(title,won){const f=friend&&friend.lv?`, уровень ${friend.lv}`:'',host=NET.role=='host';
+ show(`<h1>${title}</h1><h2>Лобби</h2><p>Волна ${P.wave}</p><p>🧑‍🚀 Вы, уровень ${P.lv}<br>🧑‍🚀 Друг${f} · на связи</p>`+(host?
+  `<p>Новый забег: выберите сложность</p><div class="g">${DN.map((n,i)=>btn('d'+(i+1),'Сложность '+(i+1),0,i+1==dif?'m':'')).join('')}</div>${won?'<p>'+btn('endless','Продолжить: бесконечные волны',0,'m')+'</p>':''}`
+  :'<p>Хост выбирает, что дальше. Новый забег начнётся без повторного ввода кода.</p>')+`<p>${btn('leave','Выйти в главное меню')}</p>`)}
 
 // Выстрелы и взмахи видны напарнику
 beam=(a,b,c)=>{O.beam(a,b,c);if(NET.role&&FXQ.length<16)FXQ.push([+b.x.toFixed(1),+b.y.toFixed(1),+b.z.toFixed(1),c])};
@@ -67,16 +74,16 @@ function netProps(e){const st={stun:0,mk:0,slw:0},last={};
  for(const k in st)Object.defineProperty(e,k,{configurable:true,get:()=>st[k],set:v=>{st[k]=v;if(NET.role!='guest'||!e.id||e.hp<=0)return;const now=performance.now();if((last[k]||0)>now-120)return;
   if(k=='stun'&&v>0&&v<30){last[k]=now;tx({t:'eff',id:e.id,k,v})}else if(k!='stun'&&v>now){last[k]=now;tx({t:'eff',id:e.id,k,v:v-now})}}})}
 
-function gain(g,shard){P.mat+=g;P.xp+=g;while(P.xp>=6+P.lv*4){P.xp-=6+P.lv*4;P.lv++;P.up++}if(shard)P.shards++}
+function gain(g,shard){P.mat+=g;P.xp+=g;while(P.xp>=xpNeed()){P.xp-=xpNeed();P.lv++;P.up++}if(shard)P.shards++}
 function recv(m){
- if(m.t=='setup'){dif=m.dif;pickWeapon()}
+ if(m.t=='setup'){dif=m.dif;first=true;ready={me:false,him:false};pickWeapon()}
  else if(m.t=='ready'){ready.him=true;tryStart()}
  else if(m.t=='wave'){dif=m.dif;NET.loc=m.loc;if(first){reset();first=false}ready={me:false,him:false};wave();P.spawn=1e9}
  else if(m.t=='pos'){friend=m.p;friendFx(m)}
  else if(m.t=='snap'){friend=m.p;friendFx(m);if(state=='play'||state=='pause')apply(m)}
- else if(m.t=='hit'){const e=en.find(x=>x.id==m.id);if(e&&e.hp>0){hit(e,m.d)}}
+ else if(m.t=='hit'){const e=en.find(x=>x.id==m.id);if(e&&e.hp>0){remHit=true;try{hit(e,m.d)}finally{remHit=false}}}
  else if(m.t=='eff'){const e=en.find(x=>x.id==m.id);if(e&&e.hp>0){const now=performance.now();if(m.k=='stun')e.stun=Math.max(e.stun||0,m.v);else e[m.k]=Math.max(e[m.k]||0,now+m.v)}}
- else if(m.t=='kill')gain(m.g,m.shard)
+ else if(m.t=='kill'){gain(m.g,m.shard);if(m.me)healKill()}
  else if(m.t=='chest'){chest=mesh(new T.BoxGeometry(1.2,.8,.8),0xffb02e,hero.position.x,.5,hero.position.z,scene,.5)}
  else if(m.t=='hurt'){if(P.dash<=0&&!P.dead)P.hp-=m.d}
  else if(m.t=='shot')shot({x:m.x,z:m.z},m.dx,m.dz,m.dm)
@@ -84,7 +91,8 @@ function recv(m){
  else if(m.t=='pause')O.pause()
  else if(m.t=='resume'){if(state=='pause')O.resume()}
  else if(m.t=='end'){chest&&openChest();P.mat+=6+P.wave;if(P.wave==1)P.mat=Math.max(P.mat,20);clear();P.fresh=1;P.rr=P.lrr=Math.round((2+P.wave*.5)*1.12**ex());P.wave==20&&!P.endless?win():next()}
- else if(m.t=='over')O.end(m.text)}
+ else if(m.t=='endless'){if(state=='win')O.nav('endless')}
+ else if(m.t=='over'){if(state=='play'||state=='pause'){O.end(m.text);clear();room(m.text)}}}
 function netEvent(k,d){if(state!='play')return;
  if(k=='tele'){tele(d.x,d.z,d.r,d.t);setTimeout(()=>{const h=hero.position;if(state=='play'&&!P.dead&&P.dash<=0&&h.y<1.8&&Math.hypot(h.x-d.x,h.z-d.z)<d.r+.4)P.hp-=d.dm},d.t*1000)}
  else if(k=='pud')spit(d.fx,d.fz,d.x,d.z)
@@ -117,13 +125,13 @@ function myObjects(){const r=v=>+v.toFixed(2),out=[];
  for(const k of QS.knives)out.push(['K',r(k.m.position.x),r(k.m.position.y),r(k.m.position.z)]);
  for(const a of AS.list)out.push(['A',r(a.m.position.x),r(a.m.position.y),r(a.m.position.z),r(a.m.rotation.y)]);
  return out}
-function me(){const h=hero.position,on=state=='play';return{x:h.x,y:h.y,z:h.z,r:hero.rotation.y,dead:!!P.dead,w:+(P.walk||0).toFixed(2),mv:on?Math.min(1,P.mv||0):0,pn:P.punch>0?(P.side?1:2):0,ws:P.w.map(w=>w.k+w.t+(w.evo??'')).join(',')}}
+function me(){const h=hero.position,on=state=='play';return{x:h.x,y:h.y,z:h.z,r:hero.rotation.y,dead:!!P.dead,lv:P.lv,w:+(P.walk||0).toFixed(2),mv:on?Math.min(1,P.mv||0):0,pn:P.punch>0?(P.side?1:2):0,ws:P.w.map(w=>w.k+w.t+(w.evo??'')).join(',')}}
 function friendWeapons(){if(!friend||friend.ws===fwSig)return;fwSig=friend.ws;for(const m of fw)kill(m);fw=(friend.ws?friend.ws.split(','):[]).map(s=>{const k=s.replace(/\d.*$/,''),t=+s.slice(k.length,k.length+1)||0;return weaponModel(k,t)})}
 
 function tick(t){requestAnimationFrame(tick);const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;if(!NET.role||!conn)return;
  if(NET.role=='host'&&prev=='play'&&['level','shop','win'].includes(state))tx({t:'end'});
  prev=state;
- if(P.dead){hero.visible=false;P.hp=0;for(const w of P.w)w.c=1;if(state=='play'&&friend&&friend.dead)end('Оба десантника пали')}
+ if(P.dead){hero.visible=false;P.hp=0;if(friend&&!friend.dead&&state=='play'){const h=hero.position;h.x+=(friend.x-h.x)*.15;h.z+=(friend.z-h.z)*.15;h.y=0;P.msg='💀 Вы погибли. Камера следует за другом, вернётесь в следующей волне';P.mt=.5}if(state=='play'&&friend&&friend.dead)end('Оба десантника пали')}
  if(friend){if(!fm){fm=T.SkeletonUtils?T.SkeletonUtils.clone(hero):hero.clone();fm.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.color.multiplyScalar(.6);o.material.color.g+=.35}});scene.add(fm);fm.position.set(friend.x,friend.y,friend.z);
    fb={};for(const n in (typeof REST=='object'?REST:{}))fb[n]=fm.getObjectByName(n)}
   fm.visible=!friend.dead&&state!='menu';const p=fm.position;p.x+=(friend.x-p.x)*.3;p.y+=(friend.y-p.y)*.3;p.z+=(friend.z-p.z)*.3;fm.rotation.y=friend.r;

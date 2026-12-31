@@ -141,9 +141,12 @@ const IT=[[0,'🍞','Паёк',{hp:6},15,'a'],[0,'👢','Ботинки',{as:6},
 [1,'🧲','Магнитный щит',{hp:8,th:4},30,'c'],[1,'🎯','Прицел снайпера',{rng:5,dmg:4},32,'h'],[1,'🔋','Батарея',{rob:3,as:6},30,'b'],
 [2,'🌪️','Вихревой двигатель',{as:16,dc:20},48,'f'],[2,'🧪','Мутаген',{hp:18,dmg:-5,reg:3},44,'c'],[2,'🪨','Точильный камень',{dmg:14,kh:6},46,'a'],
 [3,'☄️','Осколок кометы',{dmg:26,rng:4,as:-8},84,'o'],[3,'🛡️','Эгида',{hp:30,th:20,as:-6},82,'s']];
-const XS=['kh','dc','th','rob','tur'];Object.assign(NM,{kh:'% шанс лечения при убийстве',dc:'% быстрее рывок',th:'шипы (урон атакующим)'});
+const XS=['kh','dc','th','rob','tur'];Object.assign(NM,{kh:'% шанс +1 хп за убийство',dc:'% быстрее рывок',th:'шипы (урон атакующим)'});
 IT.forEach(q=>{for(const k in q[3])if(q[3][k]>0&&k!='rob'&&k!='tur')q[3][k]=Math.round(q[3][k]*[1,1.35,1.9,2.6][q[0]])});
+const xpNeed=()=>12+P.lv*8,LVT={dmg:[2,4,6,12],as:[2,4,6,12],rng:[1,2,3,4]},lvUp=(k,v,r)=>LVT[k]?LVT[k][r]:Math.round(v*[1,2.5,4.5,8][r]);
 const rar=()=>{const x=R()*10000/(100+S.luck*2),f=Math.min(1,.3+P.wave*.1);return x<f?3:x<6*f?2:x<24*f?1:0};
+// предметы, оружие и сундуки: с 7-й волны 25/10/5
+const rarI=()=>{if(P.wave<7)return rar();const x=R()*10000/(100+S.luck*2);return x<5?3:x<15?2:x<40?1:0};
 function wear(x){P.inv.push(x.ic);P.gear.push(x);const o=worn[x.sl];if(o){if(o.r>x.r)return;o.m.forEach(m=>m.parent.remove(m))}
  const c=RC[x.r],e=x.r*.25,k=1+x.r*.15,add=(g,px,y,z,p=hero)=>mesh(g,c,px,y,z,p,e);let m;
  if(x.sl=='h')m=[add(new T.ConeGeometry(.3*k,.35*k,x.r==3?5:8),0,2.4,0)];
@@ -211,9 +214,10 @@ function spawn(type){const a=R()*7,d=type==3?30:25+R()*32,w=P.wave;
  en.push({m,type,hp:hp*ramp(DH[dif-1]),max:hp*ramp(DH[dif-1]),L,t:R()*7,pop:0,sp:[3.2,5.5,4,2.8,3,2.8,6,2.6,1.8][type]+Math.min(w,20)*.08,dm:([3,2,2,9,5,3,4,2,7][type]+w*.5)*(w%10==6?.5:1)*1.08**ex()*(1+Math.max(0,w-6)*.1)*ramp(DD[dif-1]),cd:0,r:type==3?2.5:type==8?1.3:.7})}
 function beam(a,b,c){const l=new T.Line(new T.BufferGeometry().setFromPoints([a.clone(),b.clone()]),new T.LineBasicMaterial({color:c}));scene.add(l);fx.push({m:l,t:.08})}
 function swing(h,r,c){const g=new T.RingGeometry(.8,r,24,1,Math.PI/2-.96,1.92);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:c,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false}));m.position.set(h.x,h.y+.25,h.z);m.rotation.y=yaw;scene.add(m);fx.push({m,t:.18})}
+function healKill(){if(!P.dead&&R()*100<S.kh)P.hp=Math.min(S.hp,P.hp+1)}
 function hit(e,d,w){if(e.hidden)return;if(e.hp<=0)return;if(R()*100<S.crit)d*=2;if(e.boss==1&&!e.split&&e.hp>0&&e.hp-d<=e.max/2){if(w)WeaponProgression.gain(w,e,e.hp-e.max/2,false);split(e,Math.max(e.hp-d,e.max*.25));return}if(w)WeaponProgression.gain(w,e,Math.min(d,e.hp),d>=e.hp);e.hp-=d;e.pop=.12;
- if(e.hp<=0){kill(e.m);if(R()*100<S.kh)P.hp=Math.min(S.hp,P.hp+1);for(let i=0;i<(e.type==3?30:6);i++){const m=mesh(new T.BoxGeometry(.18,.18,.18),[0x7fd14a,0xff6a5a,0x49e0ff,0xffc27a,0x9a5a32,0x3566b0,0xff6a1a,0x2fa37a,0x6d2a8c][e.type],0,0,0,scene,.8);m.position.copy(e.m.position);fx.push({m,t:.4,v:new T.Vector3(R()-.5,R(),R()-.5).multiplyScalar(12)})}const last=e.type==3&&!en.some(o=>o!=e&&o.type==3&&o.hp>0);if(last)P.shards++;if(last&&!chest){chest=mesh(new T.BoxGeometry(1.2,.8,.8),0xffb02e,e.m.position.x,.5,e.m.position.z,scene,.5);mesh(new T.BoxGeometry(1.3,.15,.9),0x6b3a10,0,.2,0,chest)}const g=e.type==3?(last?40:0):Math.max(1,Math.round(Math.sqrt((e.max+e.dm*3)/ramp(DH[dif-1]))/5));{P.mf=(P.mf||0)+g*(e.type==3?1:rewardK());const gi=Math.floor(P.mf);P.mf-=gi;P.mat+=gi;P.xp+=gi}while(P.xp>=6+P.lv*4){P.xp-=6+P.lv*4;P.lv++;P.up++}}}
-function openChest(){scene.remove(chest);chest=null;const r=Math.min(3,Math.max(rar(),rar(),rar())+(R()<.25?1:0)),[,ic,n,s,,sl]=pick(IT.filter(q=>q[0]==r));for(const k in s)S[k]+=s[k];S.hp=Math.max(1,S.hp);wear({r,ic,n,s,sl});P.msg=`Сундук: ${ic} ${n} (${RN[r]})`;P.mt=4}
+ if(e.hp<=0){kill(e.m);healKill();for(let i=0;i<(e.type==3?30:6);i++){const m=mesh(new T.BoxGeometry(.18,.18,.18),[0x7fd14a,0xff6a5a,0x49e0ff,0xffc27a,0x9a5a32,0x3566b0,0xff6a1a,0x2fa37a,0x6d2a8c][e.type],0,0,0,scene,.8);m.position.copy(e.m.position);fx.push({m,t:.4,v:new T.Vector3(R()-.5,R(),R()-.5).multiplyScalar(12)})}const last=e.type==3&&!en.some(o=>o!=e&&o.type==3&&o.hp>0);if(last)P.shards++;if(last&&!chest){chest=mesh(new T.BoxGeometry(1.2,.8,.8),0xffb02e,e.m.position.x,.5,e.m.position.z,scene,.5);mesh(new T.BoxGeometry(1.3,.15,.9),0x6b3a10,0,.2,0,chest)}const g=e.type==3?(last?40:0):Math.max(1,Math.round(Math.sqrt((e.max+e.dm*3)/ramp(DH[dif-1]))/5));{P.mf=(P.mf||0)+g*(e.type==3?1:rewardK());const gi=Math.floor(P.mf);P.mf-=gi;P.mat+=gi;P.xp+=gi}while(P.xp>=xpNeed()){P.xp-=xpNeed();P.lv++;P.up++}}}
+function openChest(){scene.remove(chest);chest=null;const r=Math.min(3,Math.max(rarI(),rarI(),rarI())+(R()<.25?1:0)),[,ic,n,s,,sl]=pick(IT.filter(q=>q[0]==r));for(const k in s)S[k]+=s[k];S.hp=Math.max(1,S.hp);wear({r,ic,n,s,sl});P.msg=`Сундук: ${ic} ${n} (${RN[r]})`;P.mt=4}
 function shot(p,x,z,dm){const m=mesh(new T.SphereGeometry(.3,8,6),0xff3b6b,p.x,1.2,p.z,scene,1);bul.push({m,x,z,dm,t:3})}
 function ai(e,dt,d,dx,dz){const p=e.m.position,h=hero.position;e.a=(e.a||0)+dt;
  if(e.type==4){if(e.a>3.6)e.a=0;if(e.a>3){p.x+=e.dx*e.sp*5*dt;p.z+=e.dz*e.sp*5*dt;return 0}if(e.a>2.4){e.dx=dx/d;e.dz=dz/d;e.pop=.15;return 0}}
@@ -225,17 +229,17 @@ function step(dt){
  const f=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),h=hero.position;
  yaw+=((keys.KeyQ?1:0)-(keys.KeyE?1:0))*dt*2.5;
  const ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,iz=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;
- const v=f.clone().multiplyScalar(iz).addScaledVector(r,ix);if(v.length()>1)v.normalize();
+ const v=f.clone().multiplyScalar(iz).addScaledVector(r,ix);if(v.length()>1)v.normalize();if(P.dead)v.set(0,0,0);
  P.cd-=dt;P.dash-=dt;if(keys.ShiftLeft&&P.cd<=0&&v.length()){P.cd=P.cdm=4/(1+S.dc/100);P.dash=.18;P.dv.copy(v)}
  h.addScaledVector(P.dash>0?P.dv:v,dt*(P.dash>0?28:7*Math.max(.4,1+S.spd/100)));
- if(keys.Space&&h.y<=0)P.vy=9;P.vy-=24*dt;h.y=Math.max(0,h.y+P.vy*dt);
+ if(keys.Space&&h.y<=0&&!P.dead)P.vy=9;P.vy-=24*dt;h.y=Math.max(0,h.y+P.vy*dt);
  const hl=Math.hypot(h.x,h.z);if(hl>60){h.x*=60/hl;h.z*=60/hl}
- hero.rotation.y=yaw;P.walk=(P.walk||0)+dt*(v.length()?12:0);P.mv=v.length();const sw=v.length()?Math.sin(P.walk)*.8:0;legs[0].rotation.x=arms[1].rotation.x=sw;legs[1].rotation.x=arms[0].rotation.x=-sw;if(P.swing>0){P.swing-=dt;arms[1].rotation.x=P.swing*10}if(P.punch>0){P.punch-=dt;arms[P.side].rotation.x=1.6}P.hp=Math.min(S.hp,P.hp+Math.max(0,S.reg)*.2*dt);
+ hero.rotation.y=yaw;P.walk=(P.walk||0)+dt*(v.length()?12:0);P.mv=v.length();const sw=v.length()?Math.sin(P.walk)*.8:0;legs[0].rotation.x=arms[1].rotation.x=sw;legs[1].rotation.x=arms[0].rotation.x=-sw;if(P.swing>0){P.swing-=dt;arms[1].rotation.x=P.swing*10}if(P.punch>0){P.punch-=dt;arms[P.side].rotation.x=1.6}P.hp=P.dead?0:Math.min(S.hp,P.hp+Math.max(0,S.reg)*.2*dt);
  P.spawn=(P.spawn||0)-dt;const sw6=P.wave%10==6;if(P.spawn<=0&&en.length<(sw6?75:Math.min(85,21+P.wave*6))){P.spawn=sw6?.1:1/(.55+P.wave*.35)/DS[dif-1]/1.5;spawn(sw6?0:P.wave>1&&R()<.04+dif*.02?4+(R()*dif|0):R()<.25&&P.wave>2?2:R()<.3&&P.wave>1?1:0)}
  for(const e of en){if(e.net||(e.stun-=dt)>0)continue;const p=e.m.position,g=NET.tg=NET.target(p,h),dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz)||1;e.cd-=dt;
   const k=e.type>3?ai(e,dt,d,dx,dz):e.boss==2?worm(e,dt,d):e.boss==3?rhino(e,dt,d):e.type==3&&e.boss===0?golem(e,dt,d):1;if(d>e.r){const sl=e.slw>performance.now()?.5:1;p.x+=dx/d*e.sp*dt*k*sl;p.z+=dz/d*e.sp*dt*k*sl}if(!(e.boss==3&&e.st))e.m.rotation.y=Math.atan2(dx,dz);e.t+=dt*10;e.pop=Math.max(0,e.pop-dt);e.m.scale.setScalar((e.sz||(e.type==8?1.9:1))+e.pop*(e.type==3?.5:2));const q=Math.sin(e.t);if(e.type==2){p.y=2+q*.15;e.L[0].rotation.z=q*.7;e.L[1].rotation.z=-q*.7}else if(!(e.wind>0))e.L.forEach((l,i)=>l.rotation.x=(i?-q:q)*.7);
   if(d<e.r+.6&&e.cd<=0&&!e.hidden&&(g.y<1.5||e.type>1)&&(g!==h||P.dash<=0)){e.cd=.8;if(e.m.userData.gob)gobHit(e);if(g===h){P.hp-=e.dm;if(S.th)hit(e,S.th*Math.max(.1,1+S.dmg/100))}else NET.hurt(e.dm)}}
- P.w.forEach((w,i)=>{const a=i/P.w.length*6.283+yaw,d=WP[w.k];w.m.position.set(h.x+Math.cos(a)*1.3,h.y+1.6,h.z+Math.sin(a)*1.3);w.c-=dt;if(w.sw>0){w.sw-=dt;const q=yaw+(w.sw-.1)*9;w.m.position.set(h.x-Math.sin(q)*2.6,h.y+1.2,h.z-Math.cos(q)*2.6)}
+ for(const w of P.w)w.m.visible=!P.dead;if(!P.dead)P.w.forEach((w,i)=>{const a=i/P.w.length*6.283+yaw,d=WP[w.k];w.m.position.set(h.x+Math.cos(a)*1.3,h.y+1.6,h.z+Math.sin(a)*1.3);w.c-=dt;if(w.sw>0){w.sw-=dt;const q=yaw+(w.sw-.1)*9;w.m.position.set(h.x-Math.sin(q)*2.6,h.y+1.2,h.z-Math.cos(q)*2.6)}
   const range=d[3]+(MEL.includes(w.k)?S.rng*.3:S.rng)+(w.up.includes('far')?8:0);
   if(w.k=='f'&&w.evo!=null){if(w.c<=0)fists(w,h,f);return}
   if(w.k=='q'&&w.evo!=null){if(w.c<=0)daggers(w,h,f);return}
@@ -253,17 +257,17 @@ function step(dt){
  for(const z of hz){z.t-=dt;z.rock.position.y=Math.max(.5,z.t*14);if(z.t<=0){const p=z.m.position;if(Math.hypot(h.x-p.x,h.z-p.z)<2.4&&h.y<2&&P.dash<=0)P.hp-=5+P.wave*.6;scene.remove(z.m,z.rock)}}
  hz=hz.filter(z=>z.t>0);
  for(const b of bul){const p=b.m.position;p.x+=b.x*11*dt;p.z+=b.z*11*dt;b.t-=dt;if(Math.hypot(h.x-p.x,h.z-p.z)<.8&&h.y<1.6&&P.dash<=0){P.hp-=b.dm*15/(15+Math.max(0,S.arm));b.t=0}if(b.t<=0)scene.remove(b.m)}
- bul=bul.filter(b=>b.t>0);WeaponCombat.update(dt);puddles(dt);P.mt-=dt;if(chest&&Math.hypot(h.x-chest.position.x,h.z-chest.position.z)<2)openChest();
+ bul=bul.filter(b=>b.t>0);if(!P.dead)WeaponCombat.update(dt);puddles(dt);P.mt-=dt;if(chest&&!P.dead&&Math.hypot(h.x-chest.position.x,h.z-chest.position.z)<2)openChest();
  P.left-=dt;
  if(P.hp<=0&&!NET.down())end('Десантник пал');else if(P.left<=0){{chest&&openChest();P.mat+=6+P.wave;if(P.wave==1)P.mat=Math.max(P.mat,20);clear();P.fresh=1;P.rr=P.lrr=Math.round((2+P.wave*.5)*1.12**ex());P.wave==20&&!P.endless?win():next()}}}
 const show=h=>{$('ov').innerHTML=h;$('ov').hidden=false;document.exitPointerLock&&document.exitPointerLock()};
 const btn=(a,t,off,c='')=>`<button class="${c}" data-a="${a}" ${off?'disabled':''}>${t}</button>`;
 function end(t){state='over';live=false;store('save',null);show(`<h1>${t}</h1><p>Волна ${P.wave}, уровень ${P.lv}</p>${btn('main','Главное меню',0,'m')}`)}
 function next(){keys={};joy={x:0,y:0};
- if(P.up){state='level';P.ch=[...UP].sort(()=>R()-.5).slice(0,4).map(([k,v])=>{const r=rar();return[k,Math.round(v*[1,2.5,4.5,8][r]),r]});return show(`<h2>Новый уровень</h2><p>Выберите улучшение (осталось: ${P.up})</p><div class="g">${P.ch.map(([k,v,r],i)=>'<div style="border-top:6px solid '+RC[r]+'">'+btn('u'+i,RN[r]+'\n'+IU[k]+' '+fmt({[k]:v}))+'</div>').join('')}</div>${btn('lr','Перебросить за '+P.lrr+' (есть '+P.mat+')',P.mat<P.lrr)}`)}
+ if(P.up){state='level';P.ch=[...UP].sort(()=>R()-.5).slice(0,4).map(([k,v])=>{const r=rar();return[k,lvUp(k,v,r),r]});return show(`<h2>Новый уровень</h2><p>Выберите улучшение (осталось: ${P.up})</p><div class="g">${P.ch.map(([k,v,r],i)=>'<div style="border-top:6px solid '+RC[r]+'">'+btn('u'+i,RN[r]+'\n'+IU[k]+' '+fmt({[k]:v}))+'</div>').join('')}</div>${btn('lr','Перебросить за '+P.lrr+' (есть '+P.mat+')',P.mat<P.lrr)}`)}
  state='shop';if(P.fresh){P.items=roll();P.fresh=0}shop()}
-function roll(){const m=PM();return[0,1,2,3].map(i=>{const o=P.items&&P.items[i];if(o&&o.lock)return o;if(R()<.45){const t=rar(),k=wpick(t);return{k,t,c:Math.round(WP[k][5]*TM[t]*m)}}const r=rar(),[,ic,n,s,c,sl]=pick(IT.filter(q=>q[0]==r));return{r,ic,n,s,sl,c:Math.round(c*m)}})}
-function shop(){if(!P.items.some(x=>x&&x.k)){const i=P.items.findIndex(x=>!x||!x.lock);if(i>=0){const t=rar(),k=wpick(t);P.items[i]={k,t,c:Math.round(WP[k][5]*TM[t]*PM())}}}show(`${btn('S','Магазин',0,'m')} ${btn('A','Арсенал')}<h2>Магазин после волны ${P.wave}</h2><p>Гривны: ${P.mat}</p><div class="g">${P.items.map((x,i)=>x?'<div style="border-top:6px solid '+RC[x.k?x.t:x.r]+'">'+btn('b'+i,(x.k?`${IC[x.k]} ${WP[x.k][0]}\nурон ${dtext({k:x.k,t:x.t,up:[]})}${x.k=='wr'?'\n🗼 турель: '+TN[x.t]:''}`:`${x.ic} ${x.n}\n${fmt(x.s)}`)+`\n${x.c} ₴`,P.mat<x.c||(x.k&&P.w.length>=6&&!P.w.some(w=>w.k==x.k&&w.t==x.t&&x.t<3)))+'<br>'+btn('l'+i,x.lock?'Закреплено':'Закрепить',0,x.lock?'m':'')+'</div>':'').join('')}</div>
+function roll(){const m=PM();return[0,1,2,3].map(i=>{const o=P.items&&P.items[i];if(o&&o.lock)return o;if(R()<.45){const t=rarI(),k=wpick(t);return{k,t,c:Math.round(WP[k][5]*TM[t]*m)}}const r=rarI(),[,ic,n,s,c,sl]=pick(IT.filter(q=>q[0]==r));return{r,ic,n,s,sl,c:Math.round(c*m)}})}
+function shop(){if(!P.items.some(x=>x&&x.k)){const i=P.items.findIndex(x=>!x||!x.lock);if(i>=0){const t=rarI(),k=wpick(t);P.items[i]={k,t,c:Math.round(WP[k][5]*TM[t]*PM())}}}show(`${btn('S','Магазин',0,'m')} ${btn('A','Арсенал')}<h2>Магазин после волны ${P.wave}</h2><p>Гривны: ${P.mat}</p><div class="g">${P.items.map((x,i)=>x?'<div style="border-top:6px solid '+RC[x.k?x.t:x.r]+'">'+btn('b'+i,(x.k?`${IC[x.k]} ${WP[x.k][0]}\nурон ${dtext({k:x.k,t:x.t,up:[]})}${x.k=='wr'?'\n🗼 турель: '+TN[x.t]:''}`:`${x.ic} ${x.n}\n${fmt(x.s)}`)+`\n${x.c} ₴`,P.mat<x.c||(x.k&&P.w.length>=6&&!P.w.some(w=>w.k==x.k&&w.t==x.t&&x.t<3)))+'<br>'+btn('l'+i,x.lock?'Закреплено':'Закрепить',0,x.lock?'m':'')+'</div>':'').join('')}</div>
  ${btn('rr','Обновить за '+P.rr,P.mat<P.rr)}<h3>Оружие ${P.w.length}/6</h3><p>Нажмите на оружие, чтобы открыть действия</p><div class="g">${P.w.map((w,i)=>'<div style="border-top:6px solid '+RC[w.t]+'">'+btn('w'+i,`${IC[w.k]} ${WeaponDefinitions.name(w)} ${Math.floor(w.res)}%\nурон ${dtext(w)}\n${WeaponEvolution.ready(w)?'✨ готово к эволюции':twin(w)?'можно объединить':''}`)+'</div>').join('')}</div><div class="ig">${gearHTML()}</div>${statsHTML(1)}${btn('go','Начать волну '+(P.wave+1),0,'m')}`)}
 const twin=w=>w.t<3&&!FX[w.k]&&P.w.find(o=>o!=w&&o.k==w.k&&o.t==w.t),price=w=>Math.round(WP[w.k][5]*TM[w.t]/2);
 $('ov').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.dataset.a,i=+a.slice(1);b.blur();music();if(WeaponEvolution.nav(a)||nav(a))return;
@@ -277,7 +281,7 @@ $('ov').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const a=b.
  else if(a[0]=='w')weaponMenu(i);
  else if(a[0]=='g'){const w=P.w[i],o=w&&twin(w);if(o){const res=(w.res+o.res)/2;drop(o);drop(w);addW(w.k,w.t+1,res)}shop()}
  else if(a[0]=='x'){const w=P.w[i];if(w&&P.w.length>1){P.mat+=price(w);drop(w)}shop()}};
-let vol=1,sens=1,pt=0,muted=false;const VER='0.6.2',DESK=typeof location!='undefined'&&location.protocol=='app:';
+let vol=1,sens=1,pt=0,muted=false;const VER='0.6.3',DESK=typeof location!='undefined'&&location.protocol=='app:';
 function pause(){if(state!='play')return;state='pause';pt=performance.now();keys={};joy={x:0,y:0};menu()}
 function resume(){state='play';keys={};$('ov').hidden=true}
 function menu(){show(`<div class="pm"><h2>Пауза</h2><div>${btn('res','Продолжить',0,'m')} ${btn('new','Начать заново')} ${btn('main','Главное меню')} ${TEST?btn('T','Тест эволюции'):''}</div>
@@ -343,7 +347,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state=='play')st
  for(const m of floats){m.rotation.y+=dt*.05;m.position.y=m.userData.y+Math.sin(t/1000*m.userData.s+m.userData.p)*.6}
  if(dust){const a=dust.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){a[i]+=dt*.5;if(a[i]>14)a[i]=0}dust.geometry.attributes.position.needsUpdate=true}
  ren.render(scene,cam);
- const on=state=='play',need=6+P.lv*4,left=need-P.xp,B=en.find(e=>e.type==3);$('xp').hidden=!on;$('boss').hidden=!(on&&B);
+ const on=state=='play',need=xpNeed(),left=need-P.xp,B=en.find(e=>e.type==3);$('xp').hidden=!on;$('boss').hidden=!(on&&B);
  if(on){const x=$('xp').children;x[0].style.width=P.xp/need*100+'%';x[1].textContent=`Уровень ${P.lv}: ещё ${left} опыта, около ${Math.ceil(left/1.25)} врагов`;
   if(B){const y=$('boss').children;const hp=en.reduce((a,o)=>a+(o.type==3&&o.hp>0?o.hp:0),0),all=B.tm||B.max;y[0].style.width=hp/all*100+'%';y[1].textContent=`${['Голем','Слизень','Червь','Носорог'][B.boss||0]}: ${Math.ceil(hp)} / ${Math.ceil(all)}`}}
  hud(t,dt);modelsTick(dt);
@@ -514,7 +518,7 @@ function swarm(dt){const h=hero.position,own=P.w.filter(w=>w.k=='s'&&w.evo==1),w
  WeaponCombat.clear=function(){C.call(this);while(SW.drones.length)kill(SW.drones.pop().m)}}
 
 // ---------- pause menu pieces ----------
-const SL={rob:['🤖','Роботизация',''],tur:['🗼','Турели от предметов',''],hp:['❤️','Здоровье',''],reg:['💚','Регенерация',''],dmg:['⚔️','Урон','%'],as:['⏩','Скорость атаки','%'],rng:['🔭','Дальность',''],kh:['🩸','Лечение при убийстве','%'],dc:['🌀','Скорость рывка','%'],th:['🌵','Шипы','']};
+const SL={rob:['🤖','Роботизация',''],tur:['🗼','Турели от предметов',''],hp:['❤️','Здоровье',''],reg:['💚','Регенерация',''],dmg:['⚔️','Урон','%'],as:['⏩','Скорость атаки','%'],rng:['🔭','Дальность',''],kh:['🩸','Шанс +1 хп за убийство','%'],dc:['🌀','Скорость рывка','%'],th:['🌵','Шипы','']};
 function statsHTML(compact){const tile=(i,l,v,cls='')=>`<div class="st"><i>${i}</i><div><small>${l}</small><b class="${cls}">${v}</b></div></div>`;
  const list=Object.keys(SL).filter(k=>k=='hp'||S[k]).map(k=>{const v=S[k],[i,l,u]=SL[k];return tile(i,l,(k=='hp'?v:(v>0?'+':'')+v)+u,k=='hp'?'':v>0?'up':'dn')});
  if(!compact)list.unshift(tile('🌊','Волна',P.wave),tile('⭐','Уровень',P.lv),tile('₴','Гривны',P.mat),tile('💎','Осколки',P.shards||0));
@@ -786,10 +790,18 @@ function modelsTick(dt){if(HM)HM.anim(dt);GOBS=GOBS.filter(g=>g.m.parent);for(co
  L.parse(b64buf(MODELS.goblin),'',gl=>{try{setupGoblin(gl)}catch(e){console.warn('goblin model',e)}},e=>console.warn(e))}catch(e){console.warn('models',e)}})();
 reset();requestAnimationFrame(loop);
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('oo_'+k));localStorage.setItem('oo_'+k,JSON.stringify(v))}catch(_){return null}}
-function main(){state='menu';show(`<h1>Осколки орбиты</h1><div class="g">${btn('play','Начать',0,'m')}${btn('cont','Продолжить',!(live||store('save')))}${btn('opt','Настройки')}</div><p>WASD бег, мышь или Q/E обзор, пробел прыжок, Shift рывок, Esc пауза.<br>Телефон: левая половина экрана бег, правая обзор.</p><p style="opacity:.55;font-size:12px">3D-модели героя и гоблинов: Quaternius (CC0)</p><p id="ver" style="opacity:.7;font-size:13px">Версия ${VER}</p>${DESK?'<p>'+btn('upd','Проверить обновления')+'</p><p id="updst" style="min-height:20px"></p>':''}`)}
+function main(){state='menu';show(`<h1>Осколки орбиты</h1><div class="g">${btn('play','Начать',0,'m')}${btn('cont','Продолжить',!(live||store('save')))}${btn('how','📖 Как играть')}${btn('opt','Настройки')}</div><p>WASD бег, мышь или Q/E обзор, пробел прыжок, Shift рывок, Esc пауза.<br>Телефон: левая половина экрана бег, правая обзор.</p><p style="opacity:.55;font-size:12px">3D-модели героя и гоблинов: Quaternius (CC0)</p><p id="ver" style="opacity:.7;font-size:13px">Версия ${VER}</p>${DESK?'<p>'+btn('upd','Проверить обновления')+'</p><p id="updst" style="min-height:20px"></p>':''}`)}
+function howTo(){const c=(t,b)=>`<div style="background:#0006;border-left:4px solid #4fb8a8;border-radius:8px;padding:10px 16px;margin:12px 0"><h3 style="margin:4px 0 6px;color:#ffc27a">${t}</h3>${b}</div>`,li=a=>'<ul style="margin:0;padding-left:20px;line-height:1.55">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>',
+ rc=i=>`<b style="color:${RC[i]}">${RN[i].toLowerCase()}</b>`,ev=Object.keys(WeaponDefinitions.evo).map(k=>IC[k]+' '+WP[k][0]).join(', '),fx=Object.keys(FX).map(k=>IC[k]+' '+WP[k][0]).join(', ');
+ show(`<div style="max-width:720px;margin:0 auto;text-align:left"><h2 style="text-align:center">Как играть</h2>
+ ${c('🎯 Цель',li(['Продержитесь 20 волн. Каждую 5-ю волну приходит босс.','Оружие атакует само, ближнее бьёт туда, куда вы смотрите. Рывок (Shift) спасает от удара.','За врагов дают опыт и гривны ₴. После волны вы выбираете улучшения за уровни и идёте в магазин.']))}
+ ${c('🔗 Объединение оружия',li([`Два одинаковых оружия одной редкости превращаются в одно, более сильное: ${rc(0)} → ${rc(1)} → ${rc(2)} → ${rc(3)}.`,'В магазине нажмите на своё оружие и выберите «Объединить».','Всего 6 слотов. Если они заняты, купленная копия объединится сама.','Не объединяются: '+fx+'.']))}
+ ${c('✨ Эволюция оружия','Нужны три вещи:'+li([`<b style="color:${RC[3]}">легендарная редкость</b>: соберите объединением или купите;`,'<b>резонанс 100%</b>: растёт, пока оружие наносит урон;','<b>💎 осколок</b>: выпадает из босса, одна эволюция тратит один.'])+'<p style="margin:8px 0 0">Когда всё готово, нажмите на оружие в магазине и выберите «Эволюция», затем один из двух путей. Дальше оружие копит мастерство и получает ещё 3 улучшения на выбор: их берут в «Арсенале».</p><p style="margin:8px 0 0">Могут эволюционировать: '+ev+'.</p>')}
+ ${c('💡 Полезно знать',li(['Предмет в магазине можно закрепить, и он останется после обновления.','🤖 Роботизация усиливает турели.','🩸 «Шанс +1 хп за убийство» лечит на 1 здоровье, когда вы добиваете врага.']))}
+ <p style="text-align:center">${btn('main','Понятно',0,'m')}</p></div>`);$('ov').scrollTop=0}
 function options(){show(`<h2>Настройки</h2><p>Громкость <input type="range" data-s="vol" min="0" max="2" step=".1" value="${vol}"><br>Чувствительность <input type="range" data-s="sens" min=".3" max="2" step=".1" value="${sens}"></p>${btn('sh','Тени: '+(sun.castShadow?'вкл':'выкл'))} ${btn('main','Назад')}`)}
 function win(){state='win';store('open',Math.max(store('open')||1,Math.min(5,dif+1)));show(`<h1>Победа!</h1><p>20 волн пройдено.</p>${btn('endless','Бесконечные волны',0,'m')} ${btn('main','Главное меню')}`)}
-function nav(a){if(a=='upd'){checkUpd();return true}if(a=='main'){if(state=='win'){live=false;store('save',null)}main()}else if(a=='opt')options();
+function nav(a){if(a=='upd'){checkUpd();return true}if(a=='how'){howTo();return true}if(a=='main'){if(state=='win'){live=false;store('save',null)}main()}else if(a=='opt')options();
  else if(a=='play'){const o=TEST?5:store('open')||1;show(`<h2>Сложность</h2><div class="g">${DN.map((n,i)=>btn('d'+(i+1),`Сложность ${i+1}, ${['легко','нормально','сложно','очень сложно','кошмар'][i]}\nновый враг: ${n}`,i>=o)).join('')}</div>${btn('main','Назад')}`)}
  else if(a[0]=='d'){dif=+a[1];show(`<h2>Стартовое оружие</h2><div class="g">${['an','wr','f','p','s','q'].map(k=>btn('k'+k,IC[k]+' '+WP[k][0],0,'m')).join('')}</div>${btn('play','Назад')}`)}
  else if(a[0]=='k'){startW=a.slice(1);reset();wave()}
