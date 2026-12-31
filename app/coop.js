@@ -49,7 +49,7 @@ boss=()=>{if(NET.role=='guest')return;O.boss()};
 
 // Удары, события и цели врагов
 hit=(e,d,w)=>{
- if(NET.role=='guest'&&e.net){if(e.hp<=0||e.hidden)return;if(w)WeaponProgression.gain(w,e,Math.min(d,e.hp),false);e.pop=.12;tx({t:'hit',id:e.id,d});(e.pq=e.pq||[]).push([performance.now(),d]);e.hp-=d;if(e.hp<=0){e.hp=.01;e.hidden=true}return}
+ if(NET.role=='guest'&&e.net){if(e.hp<=0||e.hidden)return;if(w)WeaponProgression.gain(w,e,Math.min(d,e.hp),d>=e.hp);e.pop=.12;tx({t:'hit',id:e.id,d});(e.pq=e.pq||[]).push([performance.now(),d]);e.hp-=d;if(e.hp<=0){e.hp=.01;e.hidden=true}return}
  const alive=e.hp>0,m0=P.mat;O.hit(e,d,w);
  if(NET.role=='host'&&alive&&e.hp<=0){const last=e.type==3&&!en.some(o=>o!=e&&o.type==3&&o.hp>0);tx({t:'kill',g:P.mat-m0,shard:last,me:remHit});
   if(last&&chest&&R()<.5){scene.remove(chest);chest=null;tx({t:'chest'})}}};
@@ -129,13 +129,13 @@ function myObjects(){const r=v=>+v.toFixed(2),out=[];
  for(const k of QS.knives)out.push(['K',r(k.m.position.x),r(k.m.position.y),r(k.m.position.z)]);
  for(const a of AS.list)out.push(['A',r(a.m.position.x),r(a.m.position.y),r(a.m.position.z),r(a.m.rotation.y)]);
  return out}
-function me(){const h=hero.position,on=state=='play';return{x:h.x,y:h.y,z:h.z,r:hero.rotation.y,dead:!!P.dead,lv:P.lv,hp:Math.max(0,Math.ceil(P.hp)),mh:S.hp,wd:myDmg().map(w=>Math.round(w.wd||0)),td:S.tur>0?1:0,w:+(P.walk||0).toFixed(2),mv:on?Math.min(1,P.mv||0):0,pn:P.punch>0?(P.side?1:2):0,ws:P.w.map(w=>w.k+w.t+(w.evo??'')).join(',')}}
+function me(){const h=hero.position,on=state=='play';return{x:h.x,y:h.y,z:h.z,r:hero.rotation.y,dead:!!P.dead,lv:P.lv,hp:Math.max(0,Math.ceil(P.hp)),mh:S.hp,wd:myDmg().map(w=>Math.round(w.wd||0)),tw:myDmg().map(w=>Math.round(w.td||0)),td:S.tur>0?1:0,w:+(P.walk||0).toFixed(2),mv:on?Math.min(1,P.mv||0):0,pn:P.punch>0?(P.side?1:2):0,ws:P.w.map(w=>w.k+w.t+(w.evo??'')).join(',')}}
 function friendWeapons(){if(!friend||friend.ws===fwSig)return;fwSig=friend.ws;for(const m of fw)kill(m);fw=(friend.ws?friend.ws.split(','):[]).map(s=>{const k=s.replace(/\d.*$/,''),t=+s.slice(k.length,k.length+1)||0;return weaponModel(k,t)})}
 
 let frT=0;
 function friendHud(t){const on=!!(NET.role&&conn&&friend&&friend.mh&&state=='play');$('fr').hidden=!on;$('dmR').hidden=!(on&&state=='play'&&CFG.dmg);if(!on||t-frT<150)return;frT=t;
- const b=$('fr').children[0].children;b[0].style.width=Math.min(1,friend.hp/friend.mh)*100+'%';b[1].textContent=friend.dead?'💀 Друг погиб':`🧑‍🚀 Друг ${friend.hp} / ${friend.mh}`;
- const l=(friend.ws?friend.ws.split(','):[]).map(s=>{const k=s.replace(/\d.*$/,'');return{k,t:+s[k.length]||0}});if(friend.td)l.push({k:'tur',t:0});l.forEach((w,i)=>w.wd=(friend.wd||[])[i]);$('dmR').innerHTML=dmgHTML('Урон друга',l)}
+ const k=friend.dead?0:Math.min(1,friend.hp/friend.mh);$('fHp').style.width=k*100+'%';$('fBox').className='hp'+(k>0&&k<.3?' low':'');$('fT').textContent=friend.dead?'💀 Погиб':`❤️ ${friend.hp} / ${friend.mh}`;$('fLv').textContent='Уровень '+(friend.lv||1);
+ const l=(friend.ws?friend.ws.split(','):[]).map(s=>{const k=s.replace(/\d.*$/,'');return{k,t:+s[k.length]||0}});if(friend.td)l.push({k:'tur',t:0});l.forEach((w,i)=>{w.wd=(friend.wd||[])[i];w.td=(friend.tw||[])[i]});$('dmR').innerHTML=dmgHTML('Урон друга',l)}
 function tick(t){requestAnimationFrame(tick);friendHud(t);const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;if(!NET.role||!conn)return;
  if(NET.role=='host'&&prev=='play'&&['level','shop','win'].includes(state))tx({t:'end'});
  prev=state;
