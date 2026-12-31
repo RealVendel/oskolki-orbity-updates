@@ -6,9 +6,11 @@
 <button onclick="window.close()">Выход</button>
 <div id="st"></div><ul id="n" hidden></ul>
 <p><small>F11: во весь экран</small></p>
+<script src="lang.js"></script>
 <script>
+let LG0=LANG.def();try{LG0=(JSON.parse(localStorage.getItem("oo_set"))||{}).lang||LG0}catch(e){}LANG.set(LG0);
 const s=new URLSearchParams(location.search).get('s'),T={checking:'Проверяю обновления…',updated:'✅ Игра обновлена до новой версии',latest:'У вас последняя версия',offline:'Нет связи с сервером обновлений, играем в текущую версию',error:'Не удалось скачать обновление, играем в текущую версию',full:'Вышла версия, которую нужно скачать заново целиком: спросите новый архив',off:''};
 document.getElementById('st').textContent=T[s]??'';
 if(s=='checking'){const b=document.getElementById('play');b.disabled=true;b.textContent='Подождите…'}
-fetch('version.json').then(r=>r.json()).then(v=>{document.getElementById('v').textContent='Версия '+v.version;document.getElementById('n').innerHTML=(v.notes||[]).map(x=>'<li>'+x.replace(/</g,'&lt;')+'</li>').join('')}).catch(()=>{});
+fetch('version.json').then(r=>r.json()).then(v=>{document.getElementById('v').textContent='Версия '+v.version;document.getElementById('n').innerHTML=((LG0=='en'&&v.notesEn)||v.notes||[]).map(x=>'<li>'+x.replace(/</g,'&lt;')+'</li>').join('')}).catch(()=>{});
 </script></body></html>

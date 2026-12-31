@@ -97,7 +97,7 @@ function recv(m){
  else if(m.t=='endless'){if(state=='win')O.nav('endless')}
  else if(m.t=='over'){if(state=='play'||state=='pause'){O.end(m.text);clear();room(m.text)}}}
 function netEvent(k,d){if(state!='play')return;
- if(k=='tele'){tele(d.x,d.z,d.r,d.t);setTimeout(()=>{const h=hero.position;if(state=='play'&&!P.dead&&P.dash<=0&&h.y<1.8&&Math.hypot(h.x-d.x,h.z-d.z)<d.r+.4)P.hp-=d.dm},d.t*1000)}
+ if(k=='tele'){tele(d.x,d.z,d.r,d.t);setTimeout(()=>{farSfx('boom',d.x,d.z);const h=hero.position;if(state=='play'&&!P.dead&&P.dash<=0&&h.y<1.8&&Math.hypot(h.x-d.x,h.z-d.z)<d.r+.4)P.hp-=d.dm},d.t*1000)}
  else if(k=='pud')spit(d.fx,d.fz,d.x,d.z)
  else if(k=='lob')lob(d.fx,d.fz,d.x,d.z,d.dm)
  else if(k=='rhino'){chargeMark(d.x,d.z,d.cx,d.cz,1.95);const e=en.find(x=>x.id==d.id);if(e)e.chg={from:performance.now()+800,to:performance.now()+2100,dm:d.dm,cx:d.cx,cz:d.cz,hit:0}}}
