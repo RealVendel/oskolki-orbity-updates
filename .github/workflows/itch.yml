@@ -1,0 +1,39 @@
+name: Заливка на itch.io
+
+on:
+  push:
+    branches: [main]
+    paths: ['version.json', 'itch/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: itch
+
+jobs:
+  itch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Есть ли ключ itch
+        id: key
+        run: |
+          if [ -n "$BUTLER_API_KEY" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Секрет BUTLER_API_KEY не задан, заливка пропущена"; fi
+      - name: Собрать браузерную версию
+        run: |
+          mkdir -p web/lib
+          cp itch/index.html itch/three.min.js app/models.js app/monsters.js app/lang.js web/
+          cp app/lib/*.js web/lib/
+          ls -la web web/lib
+      - name: Залить
+        if: steps.key.outputs.ok == '1'
+        run: |
+          curl -fL --retry 4 --retry-delay 10 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          VER=$(python3 -c "import json;print(json.load(open('version.json'))['version'])")
+          ./butler/butler push web realvendel/shards-of-orbit:html5 --userversion "$VER"
